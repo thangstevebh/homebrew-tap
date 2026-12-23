@@ -14,9 +14,10 @@ env:
   HOMEBREW_NO_ANALYTICS: 1
 
 jobs:
-  # On Linux: on the Intel Mac the tools behind these two commands take over 15 minutes to install.
-  check:
-    name: Style and audit
+  # On Linux: on the Intel Mac this command was not done after 15 minutes. `brew audit` cannot check
+  # a cask for macOS there, so it runs on the maintainer's Mac before a push.
+  style:
+    name: Style
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -30,11 +31,6 @@ jobs:
           mkdir -p "$taps"
           cp -R "$GITHUB_WORKSPACE" "$taps/homebrew-tap"
       - run: brew style thangstevebh/tap
-      - run: brew trust --cask thangstevebh/tap/querydo
-      - run: brew audit --cask --strict --online thangstevebh/tap/querydo
-        env:
-          # Without a token the runner shares 60 requests an hour with others at its address.
-          HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
 
   cask:
     name: Install and uninstall (${{ matrix.os }})
