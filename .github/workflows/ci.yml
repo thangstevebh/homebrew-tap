@@ -29,6 +29,9 @@ jobs:
       - run: brew style thangstevebh/tap
       - run: brew install --cask thangstevebh/tap/querydo
       - run: brew audit --cask --strict --online thangstevebh/tap/querydo
+        env:
+          # Without a token the runner shares 60 requests an hour with others at its address.
+          HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
       # Asked only after the mark is gone: until then macOS waits for an answer on the screen.
       - name: Allow the app as the README says, then run qd
         run: |
