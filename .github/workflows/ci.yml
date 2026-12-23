@@ -44,6 +44,13 @@ jobs:
           test "$(qd --version)" = "qd $version"
           sqlite3 trial.db 'create table t (n integer); insert into t values (42);'
           qd --url "sqlite://$PWD/trial.db" -e 'select n from t' | grep -x 42
+      - name: Bring back an app that went to the Trash
+        run: |
+          mkdir -p "$HOME/.Trash"
+          mv /Applications/querydo.app "$HOME/.Trash/"
+          brew reinstall --cask querydo
+          test -x /Applications/querydo.app/Contents/MacOS/qd
+          test "$(readlink "$(brew --prefix)/bin/qd")" = /Applications/querydo.app/Contents/MacOS/qd
       - name: Uninstall, first without and then with the saved files
         run: |
           data="$HOME/Library/Application Support/querydo"
