@@ -15,8 +15,13 @@ env:
 
 jobs:
   cask:
-    name: Install and uninstall
-    runs-on: macos-latest
+    name: Install and uninstall (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        # Apple silicon, then Intel.
+        os: [macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
