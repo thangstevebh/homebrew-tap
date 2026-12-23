@@ -8,14 +8,22 @@ brew install --cask thangstevebh/tap/querydo
 
 ## The first start
 
-macOS stops querydo and `qd` until you allow them, and again after each upgrade. `qd` seems to hang until you answer the question that macOS shows. There are two ways to allow them:
+macOS stops querydo and `qd` until you allow them, and again after each upgrade. Run this right after installing, before you open querydo:
 
-- Open querydo once, then choose Open Anyway in System Settings › Privacy & Security.
-- Or remove the mark that macOS puts on downloaded files:
+```sh
+xattr -dr com.apple.quarantine /Applications/querydo.app
+```
 
-  ```sh
-  xattr -dr com.apple.quarantine /Applications/querydo.app
-  ```
+It removes the mark that macOS puts on downloaded files. Without it, macOS says that it could not verify querydo, and `qd` seems to hang until you answer:
+
+1. Choose **Done**, not Move to Trash.
+2. Open System Settings › Privacy & Security, scroll down and choose **Open Anyway**. This command opens the page:
+
+   ```sh
+   open "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Security"
+   ```
+
+If querydo went to the Trash, `brew reinstall --cask querydo` brings it back. Your connections, queries and history are kept in another folder.
 
 ## Upgrade and uninstall
 

@@ -23,9 +23,11 @@ cask "querydo" do
   ]
 
   caveats <<~EOS
-    macOS stops querydo and qd until you allow them, and again after each
-    upgrade. Open querydo once, then choose Open Anyway in System Settings >
-    Privacy & Security. Or allow both in the terminal:
+    Run this once, and again after each upgrade, so that macOS opens querydo:
       xattr -dr com.apple.quarantine #{appdir}/querydo.app
+    If macOS says it could not verify querydo, choose Done, not Move to Trash.
+    Then choose Open Anyway in System Settings > Privacy & Security. To open
+    that page:
+      open "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Security"
   EOS
 end
