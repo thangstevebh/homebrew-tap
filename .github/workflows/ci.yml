@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  HOMEBREW_NO_AUTO_UPDATE: 1
+  HOMEBREW_NO_ANALYTICS: 1
+
+jobs:
+  cask:
+    name: Install and uninstall
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Use this checkout as the tap
+        run: |
+          brew update --quiet
+          taps="$(brew --repository)/Library/Taps/thangstevebh"
+          mkdir -p "$taps"
+          cp -R "$GITHUB_WORKSPACE" "$taps/homebrew-tap"
+      - run: brew style thangstevebh/tap
+      - run: brew install --cask thangstevebh/tap/querydo
+      - run: brew audit --cask --strict --online thangstevebh/tap/querydo
+      # Asked only after the mark is gone: until then macOS waits for an answer on the screen.
+      - name: Allow the app as the README says, then run qd
+        run: |
+          app=/Applications/querydo.app
+          xattr -p com.apple.quarantine "$app"
+          xattr -dr com.apple.quarantine "$app"
+          codesign --verify --strict "$app"
+          test "$(command -v qd)" = "$(brew --prefix)/bin/qd"
+          version="$(sed -n 's/^  version "\(.*\)"$/\1/p' Casks/querydo.rb)"
+          test "$(qd --version)" = "qd $version"
+          sqlite3 trial.db 'create table t (n integer); insert into t values (42);'
+          qd --url "sqlite://$PWD/trial.db" -e 'select n from t' | grep -x 42
+      - name: Uninstall, first without and then with the saved files
+        run: |
+          data="$HOME/Library/Application Support/querydo"
+          mkdir -p "$data"
+          brew uninstall --cask querydo
+          test ! -e /Applications/querydo.app
+          test ! -e "$(brew --prefix)/bin/qd"
+          test -d "$data"
+          brew install --cask thangstevebh/tap/querydo
+          brew uninstall --zap --cask querydo
+          test ! -e "$data"
