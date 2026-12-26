@@ -1,6 +1,6 @@
 cask "querydo" do
-  version "0.1.0"
-  sha256 "668ae76e8e662f2229c87c5a6668d308ccde0cb88c6542520dec5a50d6f82439"
+  version "0.2.0"
+  sha256 "32d42d5b45300afb5c186cfa2c386c6f9276aca5d491b73c5c7a8e1d5faa56e6"
 
   url "https://github.com/thangstevebh/querydo/releases/download/v#{version}/querydo-#{version}-macos.zip"
   name "querydo"
